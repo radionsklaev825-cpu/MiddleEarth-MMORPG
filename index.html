@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11100e">
-  <title>Средиземье — MMORPG</title>
+  <title>Средиземье — создание персонажа</title>
   <link rel="stylesheet" href="styles.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -27,37 +27,49 @@
 
     <section class="creation hidden" id="creationScreen">
       <button class="back" id="backButton">← Назад</button>
-      <div class="step-label">ШАГ 1 ИЗ 3</div>
+      <div class="step-label">ШАГ 1 ИЗ 4</div>
       <h2>Кем ты родился?</h2>
-      <p class="section-copy">Выбери народ Средиземья. Некоторые народы начинают историю в разных землях.</p>
+      <p class="section-copy">Выбери народ Средиземья. Твоё начальное королевство будет определено случайным образом среди подходящих земель.</p>
       <div class="race-grid" id="raceGrid">
-        <button class="race-card" data-race="Люди"><span class="race-icon">♙</span><strong>Люди</strong><small>Разные королевства и судьбы</small></button>
-        <button class="race-card" data-race="Эльфы"><span class="race-icon">✧</span><strong>Эльфы</strong><small>Начало в одном из эльфийских владений</small></button>
+        <button class="race-card" data-race="Люди"><span class="race-icon">♙</span><strong>Люди</strong><small>Королевства людей и редкое нуменорское наследие</small></button>
+        <button class="race-card" data-race="Эльфы"><span class="race-icon">✧</span><strong>Эльфы</strong><small>Ривенделл, Лихолесье и другие эльфийские земли</small></button>
         <button class="race-card" data-race="Гномы"><span class="race-icon">⛏</span><strong>Гномы</strong><small>Народ гор и древних ремёсел</small></button>
-        <button class="race-card" data-race="Хоббиты"><span class="race-icon">❖</span><strong>Хоббиты</strong><small>Народ мирных земель</small></button>
-        <button class="race-card" data-race="Орки"><span class="race-icon">⚔</span><strong>Орки</strong><small>Путь тёмных земель</small></button>
+        <button class="race-card" data-race="Хоббиты"><span class="race-icon">❖</span><strong>Хоббиты</strong><small>Шир и его мирные поселения</small></button>
+        <button class="race-card" data-race="Орки"><span class="race-icon">⚔</span><strong>Орки</strong><small>Земли, находящиеся под властью тьмы</small></button>
       </div>
-      <div class="step-label second-step">ШАГ 2 ИЗ 3</div>
+
+      <div class="step-label second-step">ШАГ 2 ИЗ 4</div>
       <h2 class="subheading">Выбери оружие</h2>
       <div class="weapon-row">
         <button class="weapon-card" data-weapon="Меч и щит"><span>⚔</span><strong>Меч и щит</strong><small>Защита и ближний бой</small></button>
         <button class="weapon-card" data-weapon="Меч и лук"><span>➶</span><strong>Меч и лук</strong><small>Ближний и дальний бой</small></button>
       </div>
-      <div class="step-label second-step">ШАГ 3 ИЗ 3</div>
+
+      <div class="step-label second-step">ШАГ 3 ИЗ 4</div>
       <h2 class="subheading">Имя персонажа</h2>
       <input id="characterName" maxlength="20" placeholder="Введи имя персонажа" autocomplete="off">
+
+      <div class="step-label second-step">ШАГ 4 ИЗ 4</div>
+      <h2 class="subheading">Подтверди рождение</h2>
+      <p class="section-copy">После подтверждения игра определит твоё начальное королевство случайным образом. Для людей также будет проверяться шанс великого нуменорского рода.</p>
       <div class="selection-summary" id="selectionSummary">Выбери народ и оружие, чтобы продолжить.</div>
-      <button class="primary full" id="confirmButton" disabled>Подтвердить выбор <span>→</span></button>
-      <p class="prototype-note">Это первый интерфейсный прототип. Персонаж пока не сохраняется на сервере.</p>
+      <button class="primary full" id="confirmButton" disabled>Определить судьбу <span>→</span></button>
+      <p class="prototype-note">Пока это локальный прототип: результат хранится в браузере этого устройства. Серверное сохранение добавим отдельно.</p>
     </section>
 
     <section class="result hidden" id="resultScreen">
       <div class="result-symbol">✦</div>
-      <div class="eyebrow">ПУТЬ НАЧАТ</div>
-      <h2 id="resultTitle">Добро пожаловать!</h2>
+      <div class="eyebrow">ТВОЁ РОЖДЕНИЕ В СРЕДИЗЕМЬЕ</div>
+      <h2 id="resultTitle">Путь начинается</h2>
+      <div class="origin-panel">
+        <div class="origin-label">НАРОД</div><div id="resultRace" class="origin-value"></div>
+        <div class="origin-label">НАЧАЛЬНОЕ КОРОЛЕВСТВО</div><div id="resultRealm" class="origin-value"></div>
+        <div class="origin-label">НАСЛЕДИЕ</div><div id="resultHeritage" class="origin-value"></div>
+        <div class="origin-label">СТАРТОВОЕ ОРУЖИЕ</div><div id="resultWeapon" class="origin-value"></div>
+      </div>
       <p id="resultText"></p>
       <button class="primary full" id="returnButton">Вернуться в начало</button>
-      <p class="prototype-note">Следующий этап — подключение серверной части и сохранения персонажа.</p>
+      <p class="prototype-note">Это результат генерации прототипа, а не окончательная серверная запись персонажа.</p>
     </section>
     <footer>НЕ ВСЕ, КТО БРОДИТ, ЗАТЕРЯНЫ</footer>
   </main>
