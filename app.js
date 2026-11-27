@@ -3,39 +3,95 @@
   if (tg) {
     tg.ready();
     tg.expand();
-    document.documentElement.style.setProperty('--tg-bg', tg.themeParams?.bg_color || '#11100e');
   }
-  const $ = (id) => document.getElementById(id);
-  const home = $('homeScreen'), creation = $('creationScreen'), result = $('resultScreen');
-  let race = '', weapon = '';
-  const show = (screen) => [home, creation, result].forEach(s => s.classList.toggle('hidden', s !== screen));
-  $('startButton').addEventListener('click', () => show(creation));
-  $('backButton').addEventListener('click', () => show(home));
-  $('returnButton').addEventListener('click', () => { reset(); show(home); });
-  document.querySelectorAll('.race-card').forEach(card => card.addEventListener('click', () => {
-    document.querySelectorAll('.race-card').forEach(x => x.classList.remove('selected'));
-    card.classList.add('selected'); race = card.dataset.race; update();
+
+  // Временный шанс для тестирования. После согласования баланса перенесём
+  // генерацию на сервер, чтобы результат нельзя было менять перезагрузкой.
+  const NUMENOREAN_CHANCE = 0.05;
+
+  const realmsByRace = {
+    "Люди": ["Гондор", "Рохан", "Дейл", "Бри"],
+    "Эльфы": ["Ривенделл", "Лихолесье", "Лориэн", "Серые Гавани"],
+    "Гномы": ["Эребор", "Железные Холмы", "Синие горы"],
+    "Хоббиты": ["Шир"],
+    "Орки": ["Мордор", "Изенгард", "Мглистые горы"]
+  };
+
+  const $ = id => document.getElementById(id);
+  const home = $("homeScreen"), creation = $("creationScreen"), result = $("resultScreen");
+  let race = "", weapon = "";
+
+  const show = screen => [home, creation, result].forEach(s => s.classList.toggle("hidden", s !== screen));
+  $("startButton").addEventListener("click", () => show(creation));
+  $("backButton").addEventListener("click", () => show(home));
+  $("returnButton").addEventListener("click", () => { reset(); show(home); });
+
+  document.querySelectorAll(".race-card").forEach(card => card.addEventListener("click", () => {
+    document.querySelectorAll(".race-card").forEach(x => x.classList.remove("selected"));
+    card.classList.add("selected");
+    race = card.dataset.race;
+    update();
   }));
-  document.querySelectorAll('.weapon-card').forEach(card => card.addEventListener('click', () => {
-    document.querySelectorAll('.weapon-card').forEach(x => x.classList.remove('selected'));
-    card.classList.add('selected'); weapon = card.dataset.weapon; update();
+
+  document.querySelectorAll(".weapon-card").forEach(card => card.addEventListener("click", () => {
+    document.querySelectorAll(".weapon-card").forEach(x => x.classList.remove("selected"));
+    card.classList.add("selected");
+    weapon = card.dataset.weapon;
+    update();
   }));
-  $('characterName').addEventListener('input', update);
+
+  $("characterName").addEventListener("input", update);
+
   function update() {
-    const name = $('characterName').value.trim();
-    $('selectionSummary').textContent = `Народ: ${race || 'не выбран'} · Оружие: ${weapon || 'не выбрано'} · Имя: ${name || 'не указано'}`;
-    $('confirmButton').disabled = !(race && weapon && name.length >= 2);
+    const name = $("characterName").value.trim();
+    $("selectionSummary").textContent =
+      `Народ: ${race || "не выбран"} · Оружие: ${weapon || "не выбрано"} · Имя: ${name || "не указано"}`;
+    $("confirmButton").disabled = !(race && weapon && name.length >= 2);
   }
-  $('confirmButton').addEventListener('click', () => {
-    const name = $('characterName').value.trim();
-    $('resultTitle').textContent = `Путь ${name} начинается`;
-    $('resultText').textContent = `Ты — ${race.toLowerCase()}. Твой начальный выбор: ${weapon.toLowerCase()}. Впереди — земли Средиземья и решения, которые определят твою историю.`;
+
+  function chooseRandom(items) {
+    return items[Math.floor(Math.random() * items.length)];
+  }
+
+  function createCharacter() {
+    const name = $("characterName").value.trim();
+    const realm = chooseRandom(realmsByRace[race]);
+    const isNumenorean = race === "Люди" && Math.random() < NUMENOREAN_CHANCE;
+    const heritage = isNumenorean
+      ? "Великий нуменорский род"
+      : race === "Люди" ? "Обычный человеческий род" : "Наследие народа " + race.toLowerCase();
+
+    const character = {
+      name, race, weapon, realm, heritage,
+      createdAt: new Date().toISOString(),
+      prototype: true
+    };
+
+    // Только локальная тестовая запись. Настоящую запись сделает сервер.
+    try { localStorage.setItem("middleEarthPrototypeCharacter", JSON.stringify(character)); }
+    catch (error) { console.warn("Локальное сохранение недоступно", error); }
+
+    $("resultTitle").textContent = `Путь ${name} начинается`;
+    $("resultRace").textContent = race;
+    $("resultRealm").textContent = realm;
+    $("resultHeritage").textContent = heritage;
+    $("resultWeapon").textContent = weapon;
+    $("resultText").textContent = isNumenorean
+      ? "Редкое наследие древнего Нуменора проявилось в твоём роду. В дальнейшем эта особенность сможет влиять на долголетие и другие родовые характеристики."
+      : "Твоё происхождение определено. Впереди — земли Средиземья, испытания и решения, которые определят твою историю.";
+
     show(result);
-    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-  });
+    if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+  }
+
+  $("confirmButton").addEventListener("click", createCharacter);
+
   function reset() {
-    race = ''; weapon = ''; $('characterName').value = '';
-    document.querySelectorAll('.selected').forEach(x => x.classList.remove('selected'));
+    race = "";
+    weapon = "";
+    $("characterName").value = "";
+    document.querySelectorAll(".selected").forEach(x => x.classList.remove("selected"));
     update();
   }
+  update();
 })();
