@@ -5,8 +5,8 @@
     tg.expand();
   }
 
-  // Временный шанс для тестирования. После согласования баланса перенесём
-  // генерацию на сервер, чтобы результат нельзя было менять перезагрузкой.
+  // Временный шанс для создания первого персонажа. После утверждения баланса
+  // генерация будет перенесена на сервер.
   const NUMENOREAN_CHANCE = 0.05;
 
   const realmsByRace = {
@@ -16,6 +16,31 @@
     "Хоббиты": ["Шир"],
     "Орки": ["Мордор", "Изенгард", "Мглистые горы"]
   };
+
+  /*
+   * Правило родословной, утверждённое для игры:
+   * если хотя бы один родитель нуменорец, ребёнок тоже нуменорец.
+   * Степень проявления нуменорской крови у ребёнка определяется случайно.
+   * Распределение степеней пока не задаём — сначала согласуем баланс.
+   */
+  function inheritNumenoreanLineage(parentA, parentB) {
+    const hasNumenoreanParent = Boolean(parentA?.isNumenorean || parentB?.isNumenorean);
+
+    if (!hasNumenoreanParent) {
+      return {
+        isNumenorean: false,
+        lineageExpression: "Нет нуменорского наследия"
+      };
+    }
+
+    return {
+      isNumenorean: true,
+      lineageExpression: "Степень проявления определяется случайно"
+    };
+  }
+
+  // Оставляем функцию доступной для будущей системы семьи и потомков.
+  window.MiddleEarthLineage = { inheritNumenoreanLineage };
 
   const $ = id => document.getElementById(id);
   const home = $("homeScreen"), creation = $("creationScreen"), result = $("resultScreen");
@@ -63,6 +88,8 @@
 
     const character = {
       name, race, weapon, realm, heritage,
+      isNumenorean,
+      lineageExpression: isNumenorean ? "Сильное нуменорское наследие" : "Обычное наследие",
       createdAt: new Date().toISOString(),
       prototype: true
     };
