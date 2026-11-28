@@ -12,3 +12,22 @@
 .equipment-grid,.accessory-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.equip-slot{display:flex;flex-direction:column;gap:5px;background:#1b1813;border:1px solid var(--line);border-radius:6px;padding:12px;min-height:68px}.equip-slot span{font-size:10px;color:var(--muted)}.equip-slot b{font:600 13px Cinzel;color:#e9dfce}.equip-slot small{font-size:9px;line-height:1.5;color:var(--muted)}.weapon-equipped{margin-bottom:8px}.empty-state{display:flex;flex-direction:column;align-items:center;text-align:center;padding:35px 20px;background:#1b1813;border:1px dashed var(--line);border-radius:7px}.empty-state>span{font-size:35px;color:var(--gold)}.empty-state strong{font:600 14px Cinzel;margin-top:12px}.empty-state p{font-size:11px;color:var(--muted);line-height:1.7}.secondary{background:transparent;border:1px solid var(--line);border-radius:5px;color:var(--muted);padding:13px;font:600 11px Manrope;margin-top:20px}
 .result{text-align:center;display:flex;flex-direction:column;justify-content:center}.result-symbol{font-size:55px;color:var(--gold);margin-bottom:20px}.result h2{font-size:25px}#resultText{color:#b7ad9c;line-height:1.8;font-size:13px}.origin-panel{background:linear-gradient(145deg,#211e18,#171511);border:1px solid var(--line);border-radius:8px;padding:18px;text-align:left;margin:15px 0}.origin-label{font-size:9px;letter-spacing:1.6px;color:var(--gold);margin-top:13px}.origin-label:first-child{margin-top:0}.origin-value{font:600 15px Cinzel,serif;margin-top:5px;color:#eee8dc}footer{text-align:center;border-top:1px solid var(--line);padding:17px 0 4px;color:#706858;font:10px Cinzel,serif;letter-spacing:2px}
 @media(max-width:390px){.app{padding-left:15px;padding-right:15px}.race-card{padding:13px 10px}.hero-foot{font-size:8px}.tab{font-size:10px}.equip-slot{padding:10px}}
+
+/* Система характеристик и развития персонажа */
+.progression-card{margin:14px 0 12px;padding:14px;background:linear-gradient(145deg,#292318,#191711);border:1px solid var(--gold);border-radius:7px}
+.progression-top,.points-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.progression-top span{font-size:9px;letter-spacing:1px;color:var(--gold);font-weight:700}
+.progression-top b,.points-row strong{font-size:11px;color:#eee2c9}
+.xp-track{height:7px;background:#393226;border-radius:8px;overflow:hidden;margin:10px 0 14px}
+.xp-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#987343,#e0c17e);border-radius:8px;transition:width .2s ease}
+.points-row{font-size:11px;color:#c9beaa}
+.progression-hint{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 0 0}
+.stat-allocation{display:grid;grid-template-columns:1fr;gap:8px}
+.stat-card{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1b1813;border:1px solid var(--line);border-radius:6px;padding:11px 12px}
+.stat-card-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.stat-card-copy strong{font:600 13px Cinzel;color:#eee2ce}
+.stat-card-copy small{font-size:9px;line-height:1.45;color:var(--muted)}
+.stat-card-control{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.stat-card-control b{font:600 16px Cinzel;color:var(--gold);min-width:18px;text-align:center}
+.stat-card-control button{width:30px;height:30px;border:1px solid var(--gold);border-radius:5px;background:#302719;color:var(--gold);font-size:19px;line-height:1;cursor:pointer}
+.stat-card-control button:disabled{opacity:.3;cursor:not-allowed}
