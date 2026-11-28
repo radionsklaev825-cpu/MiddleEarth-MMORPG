@@ -1,0 +1,38 @@
+/* Кошелёк Средиземья */
+.currency-wallet{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:0 0 16px;
+  padding:13px 15px;
+  border:1px solid var(--gold);
+  border-radius:7px;
+  background:linear-gradient(145deg,#292318,#191711);
+}
+.currency-wallet-mark{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  border:1px solid #c7a76a66;
+  border-radius:50%;
+  color:var(--gold);
+  font-size:20px;
+}
+.currency-wallet-copy{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.currency-wallet-copy span{
+  color:var(--gold);
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.5px;
+}
+.currency-wallet-copy strong{
+  color:#eee2c9;
+  font:600 16px Cinzel,serif;
+}
