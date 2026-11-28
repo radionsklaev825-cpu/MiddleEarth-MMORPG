@@ -1,13 +1,6 @@
 (() => {
   const tg = window.Telegram?.WebApp;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-  }
-
-  // Временный шанс для создания первого персонажа. После утверждения баланса
-  // генерация будет перенесена на сервер.
-  const NUMENOREAN_CHANCE = 0.05;
+  if (tg) { tg.ready(); tg.expand(); }
 
   const realmsByRace = {
     "Люди": ["Гондор", "Рохан", "Дейл", "Бри"],
@@ -17,108 +10,102 @@
     "Орки": ["Мордор", "Изенгард", "Мглистые горы"]
   };
 
-  /*
-   * Правило родословной, утверждённое для игры:
-   * если хотя бы один родитель нуменорец, ребёнок тоже нуменорец.
-   * Степень проявления нуменорской крови у ребёнка определяется случайно.
-   * Распределение степеней пока не задаём — сначала согласуем баланс.
-   */
-  function inheritNumenoreanLineage(parentA, parentB) {
-    const hasNumenoreanParent = Boolean(parentA?.isNumenorean || parentB?.isNumenorean);
-
-    if (!hasNumenoreanParent) {
-      return {
-        isNumenorean: false,
-        lineageExpression: "Нет нуменорского наследия"
-      };
-    }
-
-    return {
-      isNumenorean: true,
-      lineageExpression: "Степень проявления определяется случайно"
-    };
-  }
-
-  // Оставляем функцию доступной для будущей системы семьи и потомков.
-  window.MiddleEarthLineage = { inheritNumenoreanLineage };
-
   const $ = id => document.getElementById(id);
-  const home = $("homeScreen"), creation = $("creationScreen"), result = $("resultScreen");
+  const screens = ["homeScreen", "creationScreen", "gameScreen"];
   let race = "", weapon = "";
 
-  const show = screen => [home, creation, result].forEach(s => s.classList.toggle("hidden", s !== screen));
-  $("startButton").addEventListener("click", () => show(creation));
-  $("backButton").addEventListener("click", () => show(home));
-  $("returnButton").addEventListener("click", () => { reset(); show(home); });
+  function show(id) {
+    screens.forEach(screenId => $(screenId).classList.toggle("hidden", screenId !== id));
+  }
+
+  $("startButton").addEventListener("click", () => show("creationScreen"));
+  $("backButton").addEventListener("click", () => show("homeScreen"));
 
   document.querySelectorAll(".race-card").forEach(card => card.addEventListener("click", () => {
     document.querySelectorAll(".race-card").forEach(x => x.classList.remove("selected"));
     card.classList.add("selected");
     race = card.dataset.race;
-    update();
+    updateSummary();
   }));
 
   document.querySelectorAll(".weapon-card").forEach(card => card.addEventListener("click", () => {
     document.querySelectorAll(".weapon-card").forEach(x => x.classList.remove("selected"));
     card.classList.add("selected");
     weapon = card.dataset.weapon;
-    update();
+    updateSummary();
   }));
 
-  $("characterName").addEventListener("input", update);
+  $("characterName").addEventListener("input", updateSummary);
 
-  function update() {
+  function updateSummary() {
     const name = $("characterName").value.trim();
     $("selectionSummary").textContent =
       `Народ: ${race || "не выбран"} · Оружие: ${weapon || "не выбрано"} · Имя: ${name || "не указано"}`;
     $("confirmButton").disabled = !(race && weapon && name.length >= 2);
   }
 
-  function chooseRandom(items) {
-    return items[Math.floor(Math.random() * items.length)];
-  }
+  const chooseRandom = items => items[Math.floor(Math.random() * items.length)];
 
   function createCharacter() {
     const name = $("characterName").value.trim();
     const realm = chooseRandom(realmsByRace[race]);
-    const isNumenorean = race === "Люди" && Math.random() < NUMENOREAN_CHANCE;
-    const heritage = isNumenorean
-      ? "Великий нуменорский род"
-      : race === "Люди" ? "Обычный человеческий род" : "Наследие народа " + race.toLowerCase();
-
+    const isNumenorean = race === "Люди" && Math.random() < 0.05;
     const character = {
-      name, race, weapon, realm, heritage,
+      name, race, weapon, realm,
+      heritage: isNumenorean ? "Великий нуменорский род" :
+        race === "Люди" ? "Обычный человеческий род" : `Наследие народа ${race.toLowerCase()}`,
       isNumenorean,
-      lineageExpression: isNumenorean ? "Сильное нуменорское наследие" : "Обычное наследие",
+      level: 1,
       createdAt: new Date().toISOString(),
       prototype: true
     };
 
-    // Только локальная тестовая запись. Настоящую запись сделает сервер.
     try { localStorage.setItem("middleEarthPrototypeCharacter", JSON.stringify(character)); }
     catch (error) { console.warn("Локальное сохранение недоступно", error); }
 
-    $("resultTitle").textContent = `Путь ${name} начинается`;
-    $("resultRace").textContent = race;
-    $("resultRealm").textContent = realm;
-    $("resultHeritage").textContent = heritage;
-    $("resultWeapon").textContent = weapon;
-    $("resultText").textContent = isNumenorean
-      ? "Редкое наследие древнего Нуменора проявилось в твоём роду. В дальнейшем эта особенность сможет влиять на долголетие и другие родовые характеристики."
-      : "Твоё происхождение определено. Впереди — земли Средиземья, испытания и решения, которые определят твою историю.";
-
-    show(result);
+    renderCharacter(character);
+    show("gameScreen");
     if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("success");
+  }
+
+  function renderCharacter(character) {
+    $("gameName").textContent = character.name;
+    $("gameOrigin").textContent = `${character.race} · ${character.realm} · ${character.heritage}`;
+    $("equippedWeapon").textContent = character.weapon + " · обычная сталь";
   }
 
   $("confirmButton").addEventListener("click", createCharacter);
 
-  function reset() {
-    race = "";
-    weapon = "";
+  document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x === tab));
+    ["character", "equipment", "inventory"].forEach(name => {
+      $(`${name}Panel`).classList.toggle("hidden", tab.dataset.tab !== name);
+    });
+  }));
+
+  $("resetButton").addEventListener("click", () => {
+    try { localStorage.removeItem("middleEarthPrototypeCharacter"); } catch (_) {}
+    race = ""; weapon = "";
     $("characterName").value = "";
     document.querySelectorAll(".selected").forEach(x => x.classList.remove("selected"));
-    update();
-  }
-  update();
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === "character"));
+    ["character", "equipment", "inventory"].forEach(name =>
+      $(`${name}Panel`).classList.toggle("hidden", name !== "character"));
+    updateSummary();
+    show("homeScreen");
+  });
+
+  // Восстановление локального тестового персонажа при повторном открытии.
+  try {
+    const saved = localStorage.getItem("middleEarthPrototypeCharacter");
+    if (saved) {
+      const character = JSON.parse(saved);
+      if (character?.name && realmsByRace[character.race]) {
+        renderCharacter(character);
+        show("gameScreen");
+      }
+    }
+  } catch (error) { console.warn("Не удалось прочитать локального персонажа", error); }
+
+  updateSummary();
 })();

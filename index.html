@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11100e">
-  <title>Средиземье — создание персонажа</title>
+  <title>Средиземье — хроники</title>
   <link rel="stylesheet" href="styles.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
@@ -29,8 +29,8 @@
       <button class="back" id="backButton">← Назад</button>
       <div class="step-label">ШАГ 1 ИЗ 4</div>
       <h2>Кем ты родился?</h2>
-      <p class="section-copy">Выбери народ Средиземья. Твоё начальное королевство будет определено случайным образом среди подходящих земель.</p>
-      <div class="race-grid" id="raceGrid">
+      <p class="section-copy">Выбери народ Средиземья. Начальное королевство будет определено случайным образом среди подходящих земель.</p>
+      <div class="race-grid">
         <button class="race-card" data-race="Люди"><span class="race-icon">♙</span><strong>Люди</strong><small>Королевства людей и редкое нуменорское наследие</small></button>
         <button class="race-card" data-race="Эльфы"><span class="race-icon">✧</span><strong>Эльфы</strong><small>Ривенделл, Лихолесье и другие эльфийские земли</small></button>
         <button class="race-card" data-race="Гномы"><span class="race-icon">⛏</span><strong>Гномы</strong><small>Народ гор и древних ремёсел</small></button>
@@ -51,25 +51,71 @@
 
       <div class="step-label second-step">ШАГ 4 ИЗ 4</div>
       <h2 class="subheading">Подтверди рождение</h2>
-      <p class="section-copy">После подтверждения игра определит твоё начальное королевство случайным образом. Для людей также будет проверяться шанс великого нуменорского рода.</p>
+      <p class="section-copy">Персонаж начинает без брони, с обычным стальным оружием. Посохи и другие предметы нужно будет найти в мире.</p>
       <div class="selection-summary" id="selectionSummary">Выбери народ и оружие, чтобы продолжить.</div>
       <button class="primary full" id="confirmButton" disabled>Определить судьбу <span>→</span></button>
-      <p class="prototype-note">Пока это локальный прототип: результат хранится в браузере этого устройства. Серверное сохранение добавим отдельно.</p>
+      <p class="prototype-note">Прототип сохраняет персонажа локально в браузере. Серверное сохранение подключим отдельно.</p>
     </section>
 
-    <section class="result hidden" id="resultScreen">
-      <div class="result-symbol">✦</div>
-      <div class="eyebrow">ТВОЁ РОЖДЕНИЕ В СРЕДИЗЕМЬЕ</div>
-      <h2 id="resultTitle">Путь начинается</h2>
-      <div class="origin-panel">
-        <div class="origin-label">НАРОД</div><div id="resultRace" class="origin-value"></div>
-        <div class="origin-label">НАЧАЛЬНОЕ КОРОЛЕВСТВО</div><div id="resultRealm" class="origin-value"></div>
-        <div class="origin-label">НАСЛЕДИЕ</div><div id="resultHeritage" class="origin-value"></div>
-        <div class="origin-label">СТАРТОВОЕ ОРУЖИЕ</div><div id="resultWeapon" class="origin-value"></div>
+    <section class="game hidden" id="gameScreen">
+      <div class="welcome">
+        <div><div class="eyebrow">ПУТЬ НАЧАЛСЯ</div><h2 id="gameName">Персонаж</h2><p id="gameOrigin"></p></div>
+        <div class="level-mark"><span>УР.</span><strong>1</strong></div>
       </div>
-      <p id="resultText"></p>
-      <button class="primary full" id="returnButton">Вернуться в начало</button>
-      <p class="prototype-note">Это результат генерации прототипа, а не окончательная серверная запись персонажа.</p>
+      <nav class="tabs" aria-label="Разделы игры">
+        <button class="tab active" data-tab="character">Персонаж</button>
+        <button class="tab" data-tab="equipment">Экипировка</button>
+        <button class="tab" data-tab="inventory">Инвентарь</button>
+      </nav>
+
+      <section class="tab-panel" id="characterPanel">
+        <div class="panel-heading"><h3>Характеристики</h3><span class="muted">Уровень 1</span></div>
+        <p class="hint">Начальные значения будут настроены при балансировке рас. Очки развития будут выдаваться за уровни, достижения и испытания.</p>
+        <div class="stat-list">
+          <div class="stat"><span>Сила</span><b>—</b></div>
+          <div class="stat"><span>Ловкость</span><b>—</b></div>
+          <div class="stat"><span>Выносливость</span><b>—</b></div>
+          <div class="stat"><span>Интеллект</span><b>—</b></div>
+          <div class="stat"><span>Мудрость</span><b>—</b></div>
+        </div>
+        <div class="panel-heading"><h3>Боевые ресурсы</h3></div>
+        <div class="resource"><div><span>Здоровье</span><b>100 / 100</b></div><div class="bar"><i style="width:100%"></i></div></div>
+        <div class="resource"><div><span>Выносливость</span><b>100 / 100</b></div><div class="bar stamina"><i style="width:100%"></i></div></div>
+        <div class="resource"><div><span>Мана</span><b>0 / 0</b></div><div class="bar mana"><i style="width:0%"></i></div></div>
+        <div class="resource"><div><span>Рассудок</span><b>100 / 100</b></div><div class="bar mind"><i style="width:100%"></i></div></div>
+        <div class="note-card"><strong>Магия</strong><p>Магия доступна всем расам. Чтобы колдовать, нужно найти посох, а затем отыскать скрытого наставника и пройти его испытание. Персонаж сможет изучить одну ветвь магии.</p><small>Стихийная · Защитная · Исцеляющая · Тёмная · Призыв</small></div>
+      </section>
+
+      <section class="tab-panel hidden" id="equipmentPanel">
+        <div class="panel-heading"><h3>Броня</h3><span class="muted">5 частей</span></div>
+        <div class="equipment-grid">
+          <div class="equip-slot"><span>Шлем</span><b>Пусто</b></div>
+          <div class="equip-slot"><span>Нагрудник</span><b>Пусто</b></div>
+          <div class="equip-slot"><span>Наручи</span><b>Пусто</b></div>
+          <div class="equip-slot"><span>Поножи</span><b>Пусто</b></div>
+          <div class="equip-slot"><span>Сапоги</span><b>Пусто</b></div>
+        </div>
+        <div class="panel-heading"><h3>Оружие</h3></div>
+        <div class="equip-slot weapon-equipped"><span>Стартовое оружие</span><b id="equippedWeapon">Обычная сталь</b><small>Доступно с начала игры · имеет прочность</small></div>
+        <div class="panel-heading"><h3>Аксессуары</h3><span class="muted">5 слотов</span></div>
+        <div class="accessory-grid">
+          <div class="equip-slot"><span>Кольцо Власти</span><b>Пусто</b><small>Только одно одновременно</small></div>
+          <div class="equip-slot"><span>Аксессуар 2</span><b>Пусто</b></div>
+          <div class="equip-slot"><span>Аксессуар 3</span><b>Пусто</b></div>
+          <div class="equip-slot"><span>Аксессуар 4</span><b>Пусто</b></div>
+          <div class="equip-slot"><span>Аксессуар 5</span><b>Пусто</b></div>
+        </div>
+        <div class="note-card"><strong>Артефакты</strong><p>Артефакты не ломаются. Митриловая кольчуга — уникальная артефактная вещь с высокой защитой и малым весом.</p></div>
+        <div class="note-card"><strong>Прочность и ремонт</strong><p>Обычная экипировка изнашивается. Обычный кузнец ремонтирует предметы до поломки. Полностью сломанное снаряжение восстанавливает особый кузнец в крупном городе — до 100% прочности, за валюту и редкие материалы.</p></div>
+      </section>
+
+      <section class="tab-panel hidden" id="inventoryPanel">
+        <div class="panel-heading"><h3>Инвентарь</h3><span class="muted">Пока пуст</span></div>
+        <div class="empty-state"><span>◇</span><strong>Твои находки появятся здесь</strong><p>Оружие, броню, аксессуары, посохи и материалы предстоит добывать в Средиземье.</p></div>
+        <div class="note-card"><strong>Кольца Власти</strong><p>Это самые могущественные аксессуары. Их трудно найти. Надеть можно только одно. Использование расходует рассудок; после снятия рассудок постепенно восстанавливается. Расовые различия в скорости восстановления будут небольшими.</p></div>
+      </section>
+      <button class="secondary full" id="resetButton">Сбросить локального персонажа</button>
+      <p class="prototype-note">Это интерфейсный этап. Реальные бои, сервер, сохранение аккаунта и добыча предметов ещё не подключены.</p>
     </section>
     <footer>НЕ ВСЕ, КТО БРОДИТ, ЗАТЕРЯНЫ</footer>
   </main>
