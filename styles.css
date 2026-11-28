@@ -31,3 +31,17 @@
 .stat-card-control b{font:600 16px Cinzel;color:var(--gold);min-width:18px;text-align:center}
 .stat-card-control button{width:30px;height:30px;border:1px solid var(--gold);border-radius:5px;background:#302719;color:var(--gold);font-size:19px;line-height:1;cursor:pointer}
 .stat-card-control button:disabled{opacity:.3;cursor:not-allowed}
+
+/* Инвентарь и экипировка */
+.dynamic-equipment{margin-top:10px}
+.dynamic-equipment .equipment-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.equip-slot{min-width:0;overflow-wrap:anywhere}
+.small-action{align-self:flex-start;border:1px solid var(--gold);border-radius:4px;background:#302719;color:var(--gold);padding:6px 10px;font:600 10px Manrope;cursor:pointer;margin-top:4px}
+.small-action:disabled{opacity:.4;cursor:not-allowed}
+.inventory-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;margin:8px 0;background:#1b1813;border:1px solid var(--line);border-radius:6px}
+.inventory-item>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.inventory-item strong{font:600 13px Cinzel;color:#eee2ce;overflow-wrap:anywhere}
+.inventory-item small{font-size:10px;color:var(--muted);line-height:1.5}
+.inventory-item p{font-size:10px;color:#b7ad9c;line-height:1.5;margin:0}
+.item-equipped{font-size:10px;color:#b8c99a;white-space:nowrap}
+@media(max-width:390px){.dynamic-equipment .equipment-grid{grid-template-columns:1fr 1fr}.inventory-item{padding:10px;gap:7px}}
