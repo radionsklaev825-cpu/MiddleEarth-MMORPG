@@ -57,7 +57,7 @@
       if (article.querySelector("[data-crown-repair]")) return;
 
       const equipButton = article.querySelector("[data-equip]");
-      if (!equipButton) return; // Сначала сними надетый предмет.
+      if (!equipButton) return;
       const id = equipButton.getAttribute("data-equip");
       const item = character.inventory.find(entry => entry.id === id);
       if (!item || item.artifact || Number(item.durability) <= 0) return;
