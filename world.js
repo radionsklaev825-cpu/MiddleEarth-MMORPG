@@ -88,7 +88,7 @@
   function getEnemyCount(danger){return danger>0.7?2+Math.floor(Math.random()*2):danger>0.35?1+Math.floor(Math.random()*2):1;}
   function beginEncounter(state,character,offline){
     const j=state.journey;if(!j||j.encounterChecked)return;
-    j.encounterChecked=true;j.paused=true;j.encounterLocation={x:Math.round((byId[j.fromId].x+byId[j.toId].x)/2),y:Math.round((byId[j.fromId].y+byId[j.toId].y)/2)};
+    j.encounterChecked=true;j.paused=true;j.pausedAt=j.encounterAt||now();j.encounterLocation={x:Math.round((byId[j.fromId].x+byId[j.toId].x)/2),y:Math.round((byId[j.fromId].y+byId[j.toId].y)/2)};
     const danger=clamp((byId[j.fromId].danger+byId[j.toId].danger)/2,0,1),count=getEnemyCount(danger);
     const enemies=Array.from({length:count},()=>{const e=pickEnemy(danger);e.health=e.maxHealth;return e;});
     state.battle={enemies,round:0,log:[`На дороге появились враги. Ты укрылся неподалёку от места столкновения.`],status:"active",createdAt:now(),offlineEncounter:!!offline};
@@ -134,12 +134,12 @@
     else if(battle.enemies.every(e=>e.health<=0)){battle.status="won";battle.log.push("Победа! Дорога свободна. Реши, когда продолжить путешествие.");}
     state.battle=battle;saveState(state);renderMap(state);
   }
-  function resumeTravel(state){if(!state.journey)return;if(state.battle&&state.battle.status==="active")return;state.battle=null;const j=state.journey;const remaining=Math.max(60000,j.durationMs-(now()-j.startedAt));j.startedAt=now();j.durationMs=remaining;j.arrivalAt=now()+remaining;j.encounterAt=null;j.encounterChecked=true;j.paused=false;state.travelLog=[{time:now(),text:"Ты покинул укрытие и продолжил путь."}].concat(state.travelLog||[]).slice(0,8);saveState(state);renderMap(state);}
+  function resumeTravel(state){if(!state.journey)return;if(state.battle&&state.battle.status==="active")return;state.battle=null;const j=state.journey;const pauseTime=Number(j.pausedAt)||now();const elapsedBeforeEncounter=Math.max(0,pauseTime-j.startedAt);const remaining=Math.max(60000,j.durationMs-elapsedBeforeEncounter);j.startedAt=now();j.durationMs=remaining;j.arrivalAt=now()+remaining;j.encounterAt=null;j.encounterChecked=true;j.paused=false;j.pausedAt=null;state.travelLog=[{time:now(),text:"Ты покинул укрытие и продолжил путь."}].concat(state.travelLog||[]).slice(0,8);saveState(state);renderMap(state);}
   function renderTravel(state){
     const box=document.getElementById("meTravelCard"),battleBox=document.getElementById("meBattleCard");if(!box||!battleBox)return;
     const j=state.journey;
     if(!j){box.innerHTML=`<strong>Путешествие не начато</strong><p>Выбери соседнюю локацию на карте или в списке дорог.</p>`;box.classList.remove("paused");}
-    else if(state.battle){const left=Math.max(0,j.arrivalAt-now());box.classList.add("paused");box.innerHTML=`<strong>Путешествие остановлено</strong><p>Место столкновения между ${byId[j.fromId].name} и ${byId[j.toId].name}. Ты укрылся неподалёку. Оставшееся время пути: ${formatTime(left)}.</p>`;}
+    else if(state.battle){const pauseTime=Number(j.pausedAt)||now();const left=Math.max(0,j.durationMs-Math.max(0,pauseTime-j.startedAt));box.classList.add("paused");box.innerHTML=`<strong>Путешествие остановлено</strong><p>Место столкновения между ${byId[j.fromId].name} и ${byId[j.toId].name}. Ты укрылся неподалёку. Оставшееся время пути: ${formatTime(left)}.</p>`;}
     else{const left=Math.max(0,j.arrivalAt-now()),progress=clamp((now()-j.startedAt)/Math.max(1,j.durationMs)*100,0,100);box.classList.remove("paused");box.innerHTML=`<div class="me-travel-head"><strong>Путь: ${byId[j.fromId].name} → ${byId[j.toId].name}</strong><b>${Math.floor(progress)}%</b></div><div class="me-travel-progress"><i style="width:${progress}%"></i></div><p>До прибытия: <b>${formatTime(left)}</b> · Путешествие продолжается в реальном времени.</p>`;}
     if(state.battle){const b=state.battle;const enemies=b.enemies.map((e,i)=>`<div class="me-enemy"><div><b>${e.name}</b><small>${Math.max(0,e.health)} / ${e.maxHealth} здоровья</small></div><div class="me-enemy-bar"><i style="width:${clamp(e.health/e.maxHealth*100,0,100)}%"></i></div></div>`).join("");const logs=(b.log||[]).slice(-5).map(x=>`<p>${escapeHTML(x)}</p>`).join("");let actions="";if(b.status==="active"||b.status==="retreated")actions=`<button class="me-action" data-battle="fight">${b.status==="retreated"?"Продолжить бой":"Сразиться"}</button><button class="me-action secondary-action" data-battle="retreat">Отступить и продолжить путь</button>`;else actions=`<button class="me-action" data-battle="resume">Продолжить путешествие</button>`;battleBox.classList.remove("hidden");battleBox.innerHTML=`<div class="me-battle-title">${b.status==="active"?"ВРАЖЕСКОЕ СТОЛКНОВЕНИЕ":b.status==="won"?"ПРОТИВНИКИ ПОБЕЖДЕНЫ":"ОТСТУПЛЕНИЕ"}</div>${enemies}<div class="me-battle-log">${logs}</div><div class="me-battle-actions">${actions}</div>`;}
     else{battleBox.classList.add("hidden");battleBox.innerHTML="";}
@@ -157,11 +157,33 @@
     list.querySelectorAll("[data-destination]").forEach(b=>b.addEventListener("click",()=>startTravel(b.dataset.destination,state)));
     renderTravel(state);const log=document.getElementById("meTravelLog");log.innerHTML=(state.travelLog||[]).slice(0,5).map(x=>`<p>${escapeHTML(x.text)}</p>`).join("");
   }
-  function init(){if(!ensureInterface())return;let character=currentCharacter();if(!character)return;let state=getState(character);const tab=document.querySelector('[data-tab="world"]');tab.addEventListener("click",()=>{openTab("world");character=currentCharacter()||character;state=getState(character);renderMap(state);});
-    // Если событие произошло, пока приложение было закрыто, встреча разрешается автоматически.
-    processJourney(state,character,true);renderMap(state);
-    setInterval(()=>{const fresh=currentCharacter();if(!fresh||fresh.name!==state.characterName)return;character=fresh;processJourney(state,character,false);if(document.getElementById("worldPanel"))renderMap(state);},1000);
-    document.addEventListener("visibilitychange",()=>{if(!document.hidden){character=currentCharacter()||character;processJourney(state,character,false);renderMap(state);}});
+  function init(){
+    if(!ensureInterface())return;
+    let character=null,state=null,started=false;
+    const tab=document.querySelector('[data-tab="world"]');
+    tab.addEventListener("click",()=>{openTab("world");character=currentCharacter()||character;if(character){state=getState(character);renderMap(state);}});
+    function boot(){
+      const fresh=currentCharacter();if(!fresh)return false;
+      character=fresh;state=getState(character);
+      // При первом открытии после отсутствия в игре обрабатываем события, наступившие офлайн.
+      processJourney(state,character,true);renderMap(state);
+      if(!started){
+        started=true;
+        setInterval(()=>{
+          const latest=currentCharacter();if(!latest)return;
+          if(latest.name!==state.characterName){character=latest;state=getState(character);}
+          else character=latest;
+          processJourney(state,character,false);
+          if(document.getElementById("worldPanel"))renderMap(state);
+        },1000);
+        document.addEventListener("visibilitychange",()=>{if(!document.hidden){const latest=currentCharacter();if(latest){character=latest;if(latest.name!==state.characterName)state=getState(latest);processJourney(state,character,false);renderMap(state);}}});
+      }
+      return true;
+    }
+    if(boot())return;
+    // Персонаж может быть создан уже после загрузки страницы.
+    const gameScreen=document.getElementById("gameScreen");
+    if(gameScreen){const observer=new MutationObserver(()=>{if(boot())observer.disconnect();});observer.observe(gameScreen,{attributes:true,attributeFilter:["class"]});}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
