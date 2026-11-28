@@ -36,3 +36,48 @@
   color:#eee2c9;
   font:600 16px Cinzel,serif;
 }
+
+/* Задание на исследование мира */
+.exploration-reward-card{
+  margin-top:16px;
+  padding:15px;
+  border:1px solid #c7a76a80;
+  border-radius:7px;
+  background:linear-gradient(145deg,#292318,#191711);
+  color:#eee2c9;
+}
+.exploration-reward-card strong{
+  display:block;
+  margin:5px 0 7px;
+  color:#f0dfbd;
+  font:600 17px Cinzel,serif;
+}
+.exploration-reward-card p{
+  margin:0 0 10px;
+  color:#b7ad9c;
+  font-size:11px;
+  line-height:1.6;
+}
+.exploration-reward-kicker{
+  color:var(--gold);
+  font-size:9px;
+  font-weight:700;
+  letter-spacing:1.4px;
+}
+.exploration-reward-progress{
+  color:#e5d4b2;
+  font-size:11px;
+  font-weight:700;
+}
+.exploration-reward-status{
+  margin-top:7px;
+  color:var(--gold);
+  font-size:11px;
+}
+.exploration-reward-card.completed{
+  border-color:#82966b;
+  background:linear-gradient(145deg,#20291d,#171b14);
+}
+.exploration-reward-card.completed .exploration-reward-status{
+  color:#b9d19a;
+}
